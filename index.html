@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vote en ligne du BN – installation du vote test</title>
+<meta name="claude:search" content="Dossier d'installation d'un vote en ligne syndical : principe, calendrier du vote test, procédure pas à pas (script Google, site GitHub Pages, clé de dépouillement, répétition), déroulé du jour du vote et fichiers sources à copier. Une page de référence sobre, aux couleurs pétrole, avec une liste de contrôle cochable.">
+<style>
+/* VOICE: notice technique claire, pour quelqu'un qui installe seul.
+   IDEA: le classeur de procédure d'un bureau de vote.
+   PICTURE: la chaîne électeur → gardien → urne / émargement → dépouillement en tête.
+   COLOUR and TYPE: pétrole #0a6890, blanc, jaune pour les mises en garde ; police système.
+   LAYOUT: bandeau, liens de section, sections en cartes. */
+:root{color-scheme:light dark;--petrol:#0a6890;--soft:light-dark(#e1eff5,#173946);--ink:light-dark(#13303c,#e4eef2);--muted:light-dark(#56707b,#9fb5be);--line:light-dark(#d3dfe3,#2a414b);--ok:light-dark(#2d7a4f,#7fd1a2);--warn:#b26a00;--bg:light-dark(#f6f9fa,#0f1c22);--card:light-dark(#fff,#16272f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--petrol);color:#fff;padding:28px max(5vw,16px) 22px}
+header h1{margin:4px 0 6px;font-size:clamp(22px,3.5vw,30px);line-height:1.2}
+header p{margin:0;opacity:.92;max-width:780px}
+main{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+nav a{font-size:13px;color:var(--petrol);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 12px;text-decoration:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+h2{font-size:18px;margin:0 0 12px;color:var(--petrol)}
+h3{font-size:15px;margin:16px 0 6px}
+ul,ol{margin:6px 0;padding-left:22px}li{margin:4px 0}
+.muted{color:var(--muted);font-size:13px}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.flux{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.flux div{background:var(--soft);border-radius:8px;padding:10px;font-size:13px}
+.flux b{display:block;color:var(--petrol);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--ok);flex:none}
+.check.fait span{color:var(--muted);text-decoration:line-through}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);width:34%}
+.alerte{background:light-dark(#fff4e5,#3a2a10);border-left:4px solid var(--warn);border-radius:6px;padding:10px 12px;margin:10px 0;font-size:14px}
+.fichier{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+.fichier .tete{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--soft);flex-wrap:wrap}
+.fichier pre{margin:0;max-height:0;overflow:auto;font:12px/1.45 ui-monospace,Consolas,monospace;background:#0f2a35;color:#d8eef6}
+.fichier.ouvert pre{max-height:420px;padding:12px}
+button{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:7px;padding:8px 12px;min-height:36px;cursor:pointer;background:var(--petrol);color:#fff}
+button.sec{background:transparent;color:var(--petrol);border:1px solid var(--petrol)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700">SNPDEA-UNSA · dossier de référence</div>
+  <h1>Vote en ligne du Bureau national : installation du vote test</h1>
+  <p>Vote test avec les membres du BN du jeudi 17 décembre 2026 à 8 h au vendredi 18 décembre 2026 à 10 h. Candidats fictifs, deux par scrutin, vote blanc possible.</p>
+</header>
+<main>
+<nav><a href="#etat">Avancement</a><a href="#principe">Principe</a><a href="#reperes">Repères</a><a href="#installation">Installation</a><a href="#repetition">Répétition</a><a href="#jour">Jours du vote</a><a href="#sources">Fichiers</a><a href="#securite">Précautions</a></nav>
+
+<section id="etat">
+  <h2>Avancement</h2>
+  <p class="muted">Les cases cochées restent enregistrées dans ce navigateur.</p>
+  <div id="checklist"></div>
+</section>
+
+<section id="principe">
+  <h2>Principe</h2>
+  <div class="flux">
+    <div><b>1. Page de vote</b>GitHub Pages. Adresse mail, code, bulletin composé selon poste et région, chiffré dans le navigateur.</div>
+    <div><b>2. Gardien</b>Script Google lié au Sheet du corps électoral. Envoie les codes, vérifie la liste, enregistre.</div>
+    <div><b>3. Émargement</b>Onglet du Sheet : qui a voté et quand.</div>
+    <div><b>4. Urne</b>Propriétés du script, hors du Sheet et sans historique : bulletins chiffrés, sans nom ni heure.</div>
+    <div><b>5. Espace commission</b>Accès complet pour toi (suivi, corrections, clé, dépouillement) ; lecture seule pour les assesseurs.</div>
+  </div>
+  <ul>
+    <li>Le serveur n'a que le cadenas (clé publique). La clé de dépouillement est créée dans ton navigateur et n'est envoyée nulle part.</li>
+    <li>À la clôture, l'urne n'est transmise qu'à l'espace commission ; elle est ouverte dans le navigateur avec la clé, devant les assesseurs.</li>
+    <li>Ouverture et clôture sont automatiques, aux dates écrites dans le gardien.</li>
+    <li>Chaque relevé automatique (20 h et clôture) réécrit une sauvegarde de l'urne dans un onglet masqué du Sheet, bulletins mélangés. Un relevé manuel ne note que le nombre et l'empreinte globale, pour ne jamais isoler le bulletin d'une personne.</li>
+  </ul>
+</section>
+
+<section id="reperes">
+  <h2>Repères</h2>
+  <table>
+    <tr><td>Corps électoral du test</td><td><a href="https://docs.google.com/spreadsheets/d/1GMAl6t4IqsBiINflp89olHZxm2kjRUMoaNN5vSgiQ7M/edit">Corps électoral – vote test BN</a>, onglet « Corps électoral test » : 23 membres du BN + ton adresse hotmail en profil retraité (24 lignes : 22 bulletins à 8 scrutins, 2 à 6)</td></tr>
+    <tr><td>Dates</td><td>Ouverture 17/12/2026 8 h, clôture 18/12/2026 10 h (heure de Paris), dans <code>CONFIG</code> du gardien</td></tr>
+    <tr><td>Espace commission</td><td>Accès complet : thomas.renaudin@educagri.fr (liste <code>COMMISSION</code> du gardien). Assesseurs en lecture seule : liste <code>ASSESSEURS</code>, vide pour l'instant</td></tr>
+    <tr><td>Droits d'un assesseur</td><td>Suivi de la participation, émargement, contrôles, journal, relevés, mentions au procès-verbal. Pas de correction, de clé, de répétition, de remise à zéro ni d'accès à l'urne.</td></tr>
+    <tr><td>Sauvegarde de l'urne</td><td>Onglet masqué « Sauvegarde urne » du Sheet, réécrit à 20 h et à la clôture. En cas d'effacement : fonction <code>restaurerUrne</code></td></tr>
+    <tr><td>Relevés</td><td>Chaque soir à 20 h et à la clôture, par mail à <code>RELEVE_A</code> (ton adresse pour le test ; y ajouter les assesseurs)</td></tr>
+    <tr><td>Site</td><td>Dépôt GitHub public <code>vote-bn</code> : <span class="mono">https://snpdea-creator.github.io/vote-bn/</span> (électeurs) et <span class="mono">…/vote-bn/commission.html</span></td></tr>
+    <tr><td>Adresse du gardien</td><td>À coller dans <code>config.js</code> après le déploiement</td></tr>
+    <tr><td>Envoi des codes</td><td>Depuis snpdea@gmail.com, limite Google d'environ 100 mails par jour : largement suffisant pour le test, à surveiller pour le vrai scrutin (≈ 200 électeurs)</td></tr>
+  </table>
+</section>
+
+<section id="installation">
+  <h2>Installation (≈ 20 min, sur ordinateur, connecté à snpdea@gmail.com)</h2>
+  <h3>Étape 1 · Le gardien</h3>
+  <ol>
+    <li>Ouvrir le Sheet « Corps électoral – vote test BN » &gt; Extensions &gt; Apps Script.</li>
+    <li>Remplacer le contenu par <code>gardien_vote.gs</code> (bouton Copier plus bas), enregistrer.</li>
+    <li>Choisir la fonction <code>testerListe</code> et Exécuter ; autoriser (Paramètres avancés &gt; Accéder). Le journal d'exécution doit indiquer 24 électeurs lus, dont 22 bulletins à 8 scrutins et 2 à 6, et le statut « avant ».</li>
+    <li>Exécuter <code>installerAutomatismes</code> (relevé du soir et relevé de clôture).</li>
+    <li>Déployer &gt; Nouveau déploiement &gt; Application Web. Exécuter en tant que : Moi. Qui a accès : Tout le monde. Copier l'adresse qui finit par <code>/exec</code>.</li>
+  </ol>
+  <h3>Étape 2 · Le site</h3>
+  <ol>
+    <li>Dans <code>config.js</code>, remplacer <code>COLLER_ICI_L_URL_DU_GARDIEN</code> par l'adresse du gardien.</li>
+    <li>Sur GitHub (compte snpdea-creator), créer un dépôt public <code>vote-bn</code> et y déposer les 4 fichiers : <code>index.html</code>, <code>commission.html</code>, <code>commun.js</code>, <code>config.js</code>.</li>
+    <li>Settings &gt; Pages &gt; branche <code>main</code>. Le site est en ligne en une minute environ.</li>
+  </ol>
+  <h3>Étape 3 · La clé</h3>
+  <ol>
+    <li>Ouvrir <span class="mono">…/vote-bn/commission.html</span>, se connecter avec l'adresse educagri et le code reçu.</li>
+    <li>Onglet « Clé et répétition » &gt; Générer une clé. Télécharger le fichier, l'imprimer, cocher « J'ai enregistré la clé », puis Envoyer le cadenas au serveur.</li>
+    <li>Noter l'empreinte du cadenas affichée ; elle apparaît aussi sur la page de vote.</li>
+  </ol>
+  <h3>Ajouter un assesseur (à tout moment)</h3>
+  <ol>
+    <li>Apps Script : ajouter son adresse, en minuscules et entre apostrophes, à <code>ASSESSEURS</code> et à <code>RELEVE_A</code>. Exemple : <code>ASSESSEURS: ['prenom.nom@educagri.fr'],</code></li>
+    <li>Enregistrer, puis Déployer &gt; Gérer les déploiements &gt; crayon &gt; Version : Nouvelle version &gt; Déployer. L'adresse du gardien ne change pas, l'urne n'est pas touchée.</li>
+    <li>L'assesseur se connecte sur <span class="mono">…/vote-bn/commission.html</span> avec son adresse et le code reçu.</li>
+  </ol>
+  <p class="muted">De préférence avant le 17/12 à 8 h. Pendant le vote, le noter au procès-verbal.</p>
+  <div class="alerte">La clé ne s'affiche qu'une fois. Sans elle, l'urne ne pourra pas être ouverte. Garde le fichier sur une clé USB et le papier sous enveloppe jusqu'au dépouillement.</div>
+</section>
+
+<section id="repetition">
+  <h2>Répétition avant le 17 décembre</h2>
+  <ol>
+    <li>Espace commission &gt; Clé et répétition &gt; Ouvrir la répétition.</li>
+    <li>Voter depuis la page de vote avec thomas.renaudin@educagri.fr (bulletin à 6 scrutins, sans région ni métier) et t_renaudin@hotmail.com (retraité). Vérifier les mails de code, l'empreinte, le suivi, une correction, un relevé.</li>
+    <li>Dépouillement : récupérer l'urne, charger la clé, ouvrir. Les trois vérifications doivent être à « oui ».</li>
+    <li>Remettre à zéro l'urne et l'émargement, puis Fermer la répétition. Si tu veux une clé neuve pour le vrai test, en générer une après la remise à zéro.</li>
+  </ol>
+  <p class="muted">La répétition n'est possible qu'avant l'ouverture officielle ; la remise à zéro aussi.</p>
+</section>
+
+<section id="jour">
+  <h2>Jours du vote</h2>
+  <ul>
+    <li><b>Mercredi 16/12</b> : mail aux membres du BN avec le lien, les dates et l'empreinte du cadenas.</li>
+    <li><b>Jeudi 17/12, 8 h</b> : ouverture automatique. Suivi dans l'espace commission (actualisé chaque minute). Corrections uniquement pour un électeur qui n'a pas voté, toujours avec un motif.</li>
+    <li><b>Jeudi 17/12, 20 h</b> : relevé automatique par mail. À conserver.</li>
+    <li><b>Vendredi 18/12, 10 h</b> : clôture automatique et relevé de clôture.</li>
+    <li><b>Dépouillement</b>, devant les assesseurs : ouvrir l'enveloppe, onglet Dépouillement, récupérer l'urne, charger la clé, ouvrir. Imprimer le procès-verbal et le faire signer.</li>
+  </ul>
+  <h3>Si l'urne a été effacée</h3>
+  <p>Signe : dans les contrôles, le nombre de bulletins devient inférieur au nombre d'émargements. Dans Apps Script, choisir <code>restaurerUrne</code> et Exécuter : les bulletins de la dernière sauvegarde qui manquent sont remis dans l'urne, sans doublon. Les votes arrivés après cette sauvegarde ne peuvent pas être récupérés ; l'écart restant est à noter au procès-verbal.</p>
+  <div class="alerte">Ne plus modifier le gardien ni <code>config.js</code> à partir du 17/12 à 8 h : la version affichée dans les contrôles doit rester la même jusqu'au dépouillement.</div>
+</section>
+
+<section id="sources">
+  <h2>Fichiers</h2>
+  <p class="muted">« Copier » met le fichier dans le presse-papiers, prêt à coller dans Apps Script ou dans un nouveau fichier GitHub.</p>
+  <div id="fichiers"></div>
+</section>
+
+<section id="securite">
+  <h2>Précautions</h2>
+  <ul>
+    <li>Validation en deux étapes sur snpdea@gmail.com : c'est le compte qui détient le gardien, la liste et l'émargement.</li>
+    <li>Ne pas partager le Sheet ni le projet Apps Script. Le site GitHub ne contient aucune donnée personnelle : son code est public, mais il ne donne accès à rien sans code reçu par mail.</li>
+    <li>Ne pas toucher à l'onglet masqué « Sauvegarde urne » ni aux propriétés du script (Paramètres du projet).</li>
+    <li>La clé ne passe jamais par le serveur, ni par un mail, ni par cette conversation.</li>
+    <li>Le journal et l'émargement contiennent des adresses d'adhérents : à supprimer après le délai de contestation, et à mentionner au registre RGPD pour le vrai scrutin.</li>
+  </ul>
+</section>
+</main>
+<script>
+{
+const ETAPES = [
+  "Corps électoral du test préparé (23 membres du BN + profil retraité)",
+  "Gardien collé dans Apps Script, testerListe OK (24 électeurs)",
+  "installerAutomatismes exécuté",
+  "Gardien déployé en application Web, adresse copiée",
+  "Adresse du gardien collée dans config.js",
+  "Dépôt GitHub vote-bn créé avec les 4 fichiers, Pages activé",
+  "Connexion à l'espace commission OK (code reçu)",
+  "Clé générée, enregistrée (USB + papier), cadenas envoyé",
+  "Répétition faite et dépouillée, puis remise à zéro et fermée",
+  "Mail aux membres du BN envoyé (lien, dates, empreinte du cadenas)",
+  "Vote test clos et dépouillé, procès-verbal imprimé",
+  "Si besoin : assesseurs ajoutés (ASSESSEURS et RELEVE_A), nouvelle version déployée"
+];
+const CLE = "vote-bn-installation";
+let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) {}
+etat[0] = etat[0] !== false;
+const liste = document.getElementById("checklist");
+ETAPES.forEach((t, i) => { const l = document.createElement("label"); l.className = "check" + (etat[i] ? " fait" : "");
+  l.innerHTML = `<input type="checkbox" ${etat[i] ? "checked" : ""}><span></span>`; l.querySelector("span").textContent = t;
+  l.querySelector("input").addEventListener("change", ev => { etat[i] = ev.target.checked; l.classList.toggle("fait", ev.target.checked); try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} });
+  liste.appendChild(l); });
+
+const FICHIERS = [
+  ["sources/gardien_vote.gs.txt", "gardien_vote.gs", "À coller dans Apps Script du Sheet « Corps électoral – vote test BN »"],
+  ["sources/config.js.txt", "config.js", "Site : adresse du gardien et candidats (le seul fichier à modifier)"],
+  ["sources/commun.js.txt", "commun.js", "Site : outils communs (chiffrement, appels au gardien)"],
+  ["sources/index.html.txt", "index.html", "Site : page de vote des électeurs"],
+  ["sources/commission.html.txt", "commission.html", "Site : espace commission (suivi, corrections, clé, dépouillement)"]
+];
+const zone = document.getElementById("fichiers");
+FICHIERS.forEach(([chemin, nom, desc]) => {
+  const b = document.createElement("div"); b.className = "fichier";
+  b.innerHTML = `<div class="tete"><div><b></b><div class="muted"></div></div><div><button class="sec voir">Afficher</button> <button class="copier">Copier</button></div></div><pre></pre>`;
+  b.querySelector("b").textContent = nom; b.querySelector(".muted").textContent = desc;
+  const pre = b.querySelector("pre"); let texte = null;
+  const charger = async () => { if (texte === null) { const r = await fetch(chemin); texte = await r.text(); pre.textContent = texte; } return texte; };
+  b.querySelector(".voir").addEventListener("click", async ev => { await charger(); b.classList.toggle("ouvert"); ev.target.textContent = b.classList.contains("ouvert") ? "Masquer" : "Afficher"; });
+  b.querySelector(".copier").addEventListener("click", async ev => { const bt = ev.target;
+    try { await navigator.clipboard.writeText(await charger()); bt.textContent = "Copié"; } catch (e) { await charger(); b.classList.add("ouvert"); bt.textContent = "Sélectionnez le texte"; }
+    setTimeout(() => bt.textContent = "Copier", 2500); });
+  zone.appendChild(b);
+});
+}
+</script>
+</body>
+</html>
