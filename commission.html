@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace commission – vote du Bureau national SNPDEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: registre de bureau de vote, sobre et précis.
+   IDEA: le cahier de la commission : émargement, corrections, procès-verbal.
+   PICTURE: les compteurs de participation et le tableau des contrôles en tête.
+   COLOUR and TYPE: pétrole SNPDEA #0a6890, blanc, jaune pour les points d'attention ; Public Sans.
+   LAYOUT: bandeau, onglets, une vue par tâche. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0f1c22);--card:light-dark(#fff,#16272f);--ink:light-dark(#13303c,#e4eef2);--muted:light-dark(#56707b,#9fb5be);--line:light-dark(#d3dfe3,#2a414b);--pet:#0a6890;--pet2:light-dark(#e1eff5,#173946);--warn:#ffd23f;--ok:light-dark(#2d7a4f,#7fd1a2);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--pet);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.muted{color:var(--muted);font-size:14px}
+header{background:var(--pet);color:#fff;padding:24px max(5vw,16px) 0}
+header h1{font-size:clamp(24px,3.5vw,34px)}
+header p{margin:4px 0 14px;opacity:.9}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav[hidden]{display:none}
+.tab{background:transparent;color:#fff;border:0;padding:12px 16px;border-radius:8px 8px 0 0;font-weight:600;cursor:pointer;min-height:44px;opacity:.85}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px) 60px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.5vw,24px);margin-bottom:20px}
+.h{font-size:20px;margin:0 0 8px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.1;color:var(--pet)}
+.kpi span{font-size:14px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.field input,.field select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
+.okmsg{color:var(--ok);font-size:14px}
+.warnbox{border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:6px;margin:12px 0;font-size:15px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:12px;background:var(--pet2);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--pet);border-radius:6px}
+.bar .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
+.recap{list-style:none;padding:0;margin:8px 0}
+.recap li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.win{color:var(--ok);font-weight:700}
+.cle{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all;background:var(--pet2);padding:10px;border-radius:8px;max-height:140px;overflow:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:2px 0}}
+@media print{header,nav,.noprint,.view:not(#v-depouil){display:none!important}body{background:#fff;color:#000}.card{border:0;padding:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Espace commission</h1>
+  <p id="sousTitre">Vote du Bureau national · accès réservé</p>
+  <nav id="nav" hidden role="tablist">
+    <button class="tab" data-v="suivi" aria-selected="true">Suivi</button>
+    <button class="tab" data-v="corr" aria-selected="false">Corrections</button>
+    <button class="tab" data-v="ctrl" aria-selected="false">Contrôles et journal</button>
+    <button class="tab" data-v="cle" aria-selected="false">Clé et répétition</button>
+    <button class="tab" data-v="depouil" aria-selected="false">Dépouillement</button>
+  </nav>
+</header>
+<main>
+<section id="v-login" class="view">
+  <div class="card" style="max-width:560px">
+    <h2 class="h">Connexion</h2>
+    <p>Saisissez une adresse autorisée ; un code vous est envoyé par mail.</p>
+    <form id="fLogin"><div class="field"><label for="lMail">Adresse mail</label><input id="lMail" type="email" autocomplete="email" required></div>
+      <div class="field" id="lCodeF" hidden><label for="lCode">Code à 6 chiffres</label><input id="lCode" inputmode="numeric" maxlength="6"></div>
+      <div class="err" id="lErr"></div><div class="row"><button class="btn" id="lBtn">Recevoir mon code</button></div></form>
+  </div>
+</section>
+
+<section id="v-suivi" class="view" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="row noprint" style="margin:0 0 20px"><button class="btn sec" id="rafraichir">Actualiser</button><button class="btn sec" id="copierNV">Copier les adresses des non-votants</button><span class="muted" id="maj"></span></div>
+  <div class="cols">
+    <div class="card"><h2 class="h">Participation par région</h2><div class="bars" id="parRegion"></div></div>
+    <div class="card"><h2 class="h">Participation par poste</h2><div class="bars" id="parPoste"></div></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h2 class="h">Ont voté</h2><div class="scroll"><table class="stack" id="votants"></table></div></div>
+    <div class="card"><h2 class="h">N'ont pas encore voté</h2><div class="scroll"><table class="stack" id="nonVotants"></table></div></div>
+  </div>
+</section>
+
+<section id="v-corr" class="view" hidden>
+  <div class="card">
+    <h2 class="h">Corriger le corps électoral</h2>
+    <p class="muted">Seulement pour un électeur qui n'a pas encore voté. La correction s'applique à sa prochaine connexion et figure dans le journal, les relevés et le procès-verbal. Une adresse absente de la liste permet d'ajouter une ligne oubliée.</p>
+    <form id="fCorr">
+      <div class="row" style="align-items:flex-end"><div class="field" style="margin:0;flex:1 1 280px"><label for="cCherche">Adresse dans la liste</label><input id="cCherche" list="mails" autocomplete="off"></div><button class="btn sec" type="button" id="cCharger">Charger</button></div>
+      <datalist id="mails"></datalist>
+      <p id="cInfo" class="muted" aria-live="polite"></p>
+      <div id="cZone" hidden>
+        <div class="cols" style="gap:12px">
+          <div class="field" id="cNomF"><label for="cNom">Nom</label><input id="cNom"></div>
+          <div class="field" id="cPrenomF"><label for="cPrenom">Prénom</label><input id="cPrenom"></div>
+          <div class="field"><label for="cMail">Adresse mail</label><input id="cMail" type="email"></div>
+          <div class="field"><label for="cRegion">Région</label><select id="cRegion"></select></div>
+          <div class="field"><label for="cPoste">Poste</label><select id="cPoste"></select></div>
+        </div>
+        <div class="field"><label for="cMotif">Motif (obligatoire)</label><input id="cMotif" placeholder="ex. signalé par mail le 17/12, mutation en Normandie"></div>
+        <div class="err" id="cErr"></div>
+        <div class="row"><button class="btn" id="cOk">Enregistrer la correction</button><button class="btn sec" type="button" id="cPV" hidden>Noter au procès-verbal</button></div>
+      </div>
+    </form>
+  </div>
+  <div class="card"><h2 class="h">Corrections enregistrées</h2><div class="scroll"><table class="stack" id="corrTab"></table></div></div>
+</section>
+
+<section id="v-ctrl" class="view" hidden>
+  <div class="cols">
+    <div class="card"><h2 class="h">Contrôles du scrutin</h2><ul class="recap" id="controles"></ul>
+      <div class="row"><button class="btn sec" id="releve">Prendre un relevé maintenant</button></div>
+      <p class="muted">Un relevé complet part automatiquement chaque soir à 20 h et à la clôture, par mail aux assesseurs, avec une sauvegarde de l'urne. Un relevé manuel ne note que le nombre de bulletins et l'empreinte globale.</p>
+      <div class="scroll"><table id="releves"></table></div></div>
+    <div class="card"><h2 class="h">Procès-verbal</h2>
+      <div class="field"><label for="pvTexte">Ajouter une mention</label><input id="pvTexte" placeholder="ex. incident de connexion signalé par…"></div>
+      <div class="row" style="margin-top:0"><button class="btn sec" id="pvOk">Ajouter</button><span class="err" id="pvErr"></span></div>
+      <div class="scroll"><table id="pvTab"></table></div></div>
+  </div>
+  <div class="card"><h2 class="h">Journal</h2><p class="muted">Codes envoyés, adresses refusées, votes, corrections. Le journal ne dit jamais pour qui.</p><div class="scroll"><table id="journal"></table></div></div>
+</section>
+
+<section id="v-cle" class="view" hidden>
+  <div class="cols">
+    <div class="card">
+      <h2 class="h">Clé de dépouillement</h2>
+      <p id="cleEtat"></p>
+      <ol class="muted" style="padding-left:20px">
+        <li>Générez la clé : elle est créée dans ce navigateur et n'est envoyée nulle part.</li>
+        <li>Enregistrez-la sur une clé USB et imprimez-la, puis mettez le tout sous enveloppe scellée.</li>
+        <li>Envoyez le cadenas au serveur. Communiquez son empreinte aux assesseurs.</li>
+      </ol>
+      <div class="row"><button class="btn" id="gen">Générer une clé</button></div>
+      <div id="genZone" hidden>
+        <p><b>Votre clé de dépouillement</b> (elle ne sera plus jamais affichée) :</p>
+        <div class="cle" id="cleTexte"></div>
+        <div class="row"><button class="btn sec" id="cleCopier">Copier</button><button class="btn sec" id="cleTelecharger">Télécharger le fichier</button><button class="btn sec" id="cleImprimer">Imprimer</button></div>
+        <label class="row" style="gap:8px"><input type="checkbox" id="cleOk"> J'ai enregistré la clé (fichier et papier).</label>
+        <div class="row"><button class="btn" id="cleEnvoyer" disabled>Envoyer le cadenas au serveur</button></div>
+        <div class="err" id="cleErr"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="h">Répétition avant l'ouverture</h2>
+      <p class="muted">Avant l'ouverture officielle, vous pouvez ouvrir un vote de répétition (vrais codes, vraie urne), le dépouiller, puis tout remettre à zéro. Impossible une fois le vote ouvert.</p>
+      <p id="repEtat"></p>
+      <div class="row"><button class="btn sec" id="repOn">Ouvrir la répétition</button><button class="btn sec" id="repOff">Fermer la répétition</button></div>
+      <div class="row"><button class="btn danger" id="raz">Remettre à zéro l'urne et l'émargement</button></div>
+      <div id="razConfirm" class="warnbox" hidden>Tous les bulletins, émargements, relevés et mentions au procès-verbal seront effacés. <div class="row"><button class="btn danger" id="razOui">Oui, tout effacer</button><button class="btn sec" id="razNon">Annuler</button></div></div>
+      <div class="err" id="repErr"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-depouil" class="view" hidden>
+  <div class="card noprint" id="depEtape"></div>
+  <div id="pv"></div>
+</section>
+</main>
+<script src="config.js"></script>
+<script src="commun.js"></script>
+<script>
+{
+const V = window.VOTE, O = window.OUTILS, esc = O.esc, $ = id => document.getElementById(id);
+let JETON = null, E = null, vue = 'suivi', cleGeneree = null;
+try { JETON = sessionStorage.getItem('jetonCommission'); } catch (x) {}
+$('sousTitre').textContent = V.NOM + ' · accès réservé';
+
+async function com(action, data) {
+  const r = await O.appel(action, Object.assign({ jeton: JETON }, data || {}));
+  if (!r.ok && r.code === 'session') { JETON = null; try { sessionStorage.removeItem('jetonCommission'); } catch (x) {} montrerLogin(); throw new Error(r.message); }
+  return r;
+}
+
+/* ---------- Connexion ---------- */
+let lEtape = 'mail';
+function montrerLogin() { $('nav').hidden = true; document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-login'); }
+$('fLogin').addEventListener('submit', async ev => { ev.preventDefault(); $('lErr').textContent = ''; $('lBtn').disabled = true;
+  try {
+    if (lEtape === 'mail') { const r = await O.appel('comDemander', { email: $('lMail').value }); $('lErr').textContent = r.message; $('lCodeF').hidden = false; $('lBtn').textContent = 'Entrer'; lEtape = 'code'; $('lCode').focus(); }
+    else { const r = await O.appel('comVerifier', { email: $('lMail').value, code: $('lCode').value });
+      if (!r.ok) { $('lErr').textContent = r.message; } else { JETON = r.jeton; try { sessionStorage.setItem('jetonCommission', JETON); } catch (x) {} await charger(); montrer('suivi'); } }
+  } catch (x) { $('lErr').textContent = x.message; }
+  $('lBtn').disabled = false; });
+
+/* ---------- Navigation ---------- */
+function montrer(v) {
+  vue = v; $('nav').hidden = false;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
+  rendre();
+}
+$('nav').addEventListener('click', ev => { const t = ev.target.closest('.tab'); if (t) montrer(t.dataset.v); });
+function appliquerRole() {
+  const lecture = E.role !== 'commission';
+  document.querySelectorAll('.tab[data-v=corr],.tab[data-v=cle],.tab[data-v=depouil]').forEach(t => t.hidden = lecture);
+  $('sousTitre').textContent = V.NOM + (lecture ? ' · accès assesseur, en lecture seule' : ' · accès commission');
+  if (lecture && ['corr', 'cle', 'depouil'].indexOf(vue) !== -1) vue = 'suivi';
+}
+async function charger() { E = await com('comEtat'); appliquerRole(); $('maj').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); majListes(); }
+function rendre() { if (!E) return; ({ suivi: rSuivi, corr: rCorr, ctrl: rCtrl, cle: rCle, depouil: rDep })[vue](); }
+$('rafraichir').addEventListener('click', async () => { try { await charger(); rendre(); } catch (x) {} });
+setInterval(async () => { if (JETON && vue === 'suivi' && !document.hidden) { try { await charger(); rendre(); } catch (x) {} } }, 60000);
+
+const statutTxt = () => ({ avant: 'pas encore ouvert', repetition: 'répétition en cours', ouvert: 'ouvert', clos: 'clos' })[E.statut];
+
+/* ---------- Suivi ---------- */
+function barres(cats, cle) {
+  return cats.map(c => { const ins = E.electeurs.filter(e => e[cle] === c); if (!ins.length) return '';
+    const vot = ins.filter(e => e.vote).length, pc = Math.round(100 * vot / ins.length);
+    return `<div class="bar"><span>${esc(c || 'Sans région')}</span><span class="t"><i style="width:${pc}%"></i></span><span class="v">${vot}/${ins.length}</span></div>`; }).join('');
+}
+function rSuivi() {
+  const ins = E.electeurs.length, vot = E.electeurs.filter(e => e.vote).length;
+  $('kpis').innerHTML = `<div class="kpi"><b>${vot}</b><span>votant·es sur ${ins} inscrit·es</span></div>
+    <div class="kpi"><b>${ins ? Math.round(100 * vot / ins) : 0} %</b><span>participation</span></div>
+    <div class="kpi"><b>${E.urne.n}</b><span>bulletins dans l'urne (doit égaler les votants)</span></div>
+    <div class="kpi"><b style="font-size:22px">${esc(statutTxt())}</b><span>clôture le ${esc(O.dateFr(E.cloture, true))}</span></div>`;
+  $('parRegion').innerHTML = barres(V.REGIONS.concat(['']), 'region');
+  $('parPoste').innerHTML = barres(V.METIERS.concat(V.POSTES_SANS_METIER), 'poste');
+  const vs = E.electeurs.filter(e => e.vote).sort((a, b) => b.vote.localeCompare(a.vote));
+  $('votants').innerHTML = '<thead><tr><th>Nom</th><th>Région · poste</th><th>Voté le</th></tr></thead>' + (vs.map(e => `<tr><td>${esc(e.nom + ' ' + e.prenom)}</td><td>${esc((e.region || '—') + ' · ' + e.poste)}</td><td class="r">${esc(O.dateFr(e.vote))}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Personne n\'a encore voté.</td></tr>');
+  const nv = E.electeurs.filter(e => !e.vote);
+  $('nonVotants').innerHTML = '<thead><tr><th>Nom</th><th>Adresse</th></tr></thead>' + (nv.map(e => `<tr><td>${esc(e.nom + ' ' + e.prenom)}</td><td>${esc(e.mail)}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Tout le monde a voté.</td></tr>');
+}
+$('copierNV').addEventListener('click', async ev => { const l = E.electeurs.filter(e => !e.vote).map(e => e.mail).join('; ');
+  try { await navigator.clipboard.writeText(l); ev.target.textContent = 'Adresses copiées'; } catch (x) { ev.target.textContent = 'Copie refusée'; }
+  setTimeout(() => ev.target.textContent = 'Copier les adresses des non-votants', 2500); });
+
+/* ---------- Corrections ---------- */
+const opts = (l, vide) => (vide ? `<option value="">${vide}</option>` : '') + l.map(x => `<option>${esc(x)}</option>`).join('');
+$('cRegion').innerHTML = opts(V.REGIONS, 'Sans région'); $('cPoste').innerHTML = opts(V.METIERS.concat(V.POSTES_SANS_METIER));
+function majListes() { $('mails').innerHTML = E.electeurs.map(e => `<option value="${esc(e.mail)}">`).join(''); }
+let cCible = null;
+$('cCharger').addEventListener('click', () => {
+  const m = $('cCherche').value.trim().toLowerCase(); if (!m) return;
+  cCible = E.electeurs.find(e => e.mail === m) || null;
+  $('cErr').textContent = ''; $('cMotif').value = ''; $('cZone').hidden = false;
+  $('cPV').hidden = !(cCible && cCible.vote); $('cOk').hidden = !!(cCible && cCible.vote);
+  $('cNomF').hidden = $('cPrenomF').hidden = !!cCible;
+  $('cInfo').textContent = cCible ? (cCible.vote ? `${cCible.prenom} ${cCible.nom} a déjà voté le ${O.dateFr(cCible.vote)} : sa situation ne peut plus être corrigée. Vous pouvez noter le signalement au procès-verbal.` : `${cCible.prenom} ${cCible.nom} n'a pas encore voté : correction possible.`) : 'Adresse absente de la liste : remplissez les champs pour ajouter une ligne oubliée.';
+  const e = cCible || { nom: '', prenom: '', mail: m, region: '', poste: V.METIERS[0] };
+  $('cNom').value = e.nom; $('cPrenom').value = e.prenom; $('cMail').value = e.mail; $('cRegion').value = e.region; $('cPoste').value = e.poste;
+});
+$('fCorr').addEventListener('submit', async ev => { ev.preventDefault(); $('cErr').textContent = ''; $('cOk').disabled = true;
+  try {
+    const r = await com('comCorriger', { mailActuel: cCible ? cCible.mail : '', motif: $('cMotif').value,
+      nouveau: { nom: $('cNom').value, prenom: $('cPrenom').value, mail: $('cMail').value, region: $('cRegion').value, poste: $('cPoste').value } });
+    if (!r.ok) { $('cErr').textContent = r.message; if (r.code === 'vote') { $('cPV').hidden = false; $('cOk').hidden = true; } }
+    else { $('cZone').hidden = true; $('cInfo').textContent = 'Correction enregistrée.'; $('cCherche').value = ''; cCible = null; await charger(); rCorr(); }
+  } catch (x) { $('cErr').textContent = x.message; }
+  $('cOk').disabled = false; });
+$('cPV').addEventListener('click', async () => {
+  const motif = $('cMotif').value.trim(); if (!motif) { $('cErr').textContent = 'Décrivez le signalement dans le motif.'; return; }
+  try { const qui = cCible ? cCible.prenom + ' ' + cCible.nom : $('cMail').value;
+    const r = await com('comPV', { texte: qui + ' a voté avec une situation erronée : ' + motif });
+    if (r.ok) { $('cZone').hidden = true; $('cInfo').textContent = 'Signalement noté au procès-verbal.'; cCible = null; await charger(); } else $('cErr').textContent = r.message;
+  } catch (x) { $('cErr').textContent = x.message; } });
+function rCorr() {
+  $('corrTab').innerHTML = E.corrections.length ? '<thead><tr><th>Date</th><th>Électeur</th><th>Modification</th><th>Motif</th></tr></thead>' + E.corrections.map(c => `<tr><td>${esc(O.dateFr(c.date))}</td><td>${esc(c.electeur)}</td><td>${esc(c.modification)}</td><td>${esc(c.motif)}</td></tr>`).join('') : '<tr><td class="muted">Aucune correction.</td></tr>';
+}
+
+/* ---------- Contrôles et journal ---------- */
+function rCtrl() {
+  const ok = E.urne.n === E.votants;
+  $('controles').innerHTML = `<li><span>Statut du vote</span><b>${esc(statutTxt())}</b></li>
+    <li><span>Bulletins dans l'urne = émargements</span><b style="color:var(${ok ? '--ok' : '--bad'})">${ok ? 'oui' : 'non'} (${E.urne.n} / ${E.votants})</b></li>
+    <li><span>Empreinte actuelle de l'urne</span><b>${esc(E.urne.empreinte)}</b></li>
+    <li><span>Dernière sauvegarde de l'urne</span><b>${esc((E.releves.filter(r => r.complet).pop() || {}).date ? O.dateFr(E.releves.filter(r => r.complet).pop().date) : 'aucune')}</b></li>
+    <li><span>Empreinte du cadenas</span><b>${esc(E.cle.empreinte || 'aucune clé')}</b></li>
+    <li><span>Corrections du corps électoral</span><b>${E.corrections.length}</b></li>
+    <li><span>Version du gardien</span><b>${esc(E.version)}</b></li>`;
+  $('releves').innerHTML = E.releves.length ? '<tr><th>Relevé</th><th>Bulletins</th><th>Empreinte</th><th>Origine</th></tr>' + E.releves.map(r => `<tr><td>${esc(O.dateFr(r.date))}</td><td class="r">${esc(r.n)}</td><td>${esc(r.empreinte)}</td><td>${esc(r.origine)}${r.complet ? ' · sauvegarde' : ''}</td></tr>`).join('') : '';
+  $('pvTab').innerHTML = E.pv.length ? E.pv.map(p => `<tr><td>${esc(O.dateFr(p.date))}</td><td>${esc(p.texte)}</td></tr>`).join('') : '<tr><td class="muted">Aucune mention.</td></tr>';
+  $('journal').innerHTML = '<tr><th>Date</th><th>Type</th><th>Événement</th></tr>' + (E.journal.map(j => `<tr><td class="r">${esc(O.dateFr(j.date))}</td><td>${esc(j.type)}</td><td>${esc(j.texte)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Rien pour l\'instant.</td></tr>');
+}
+$('releve').addEventListener('click', async ev => { ev.target.disabled = true; try { await com('comReleve'); await charger(); rCtrl(); } catch (x) {} ev.target.disabled = false; });
+$('pvOk').addEventListener('click', async () => { const t = $('pvTexte').value.trim(); if (!t) return;
+  try { const r = await com('comPV', { texte: t }); if (r.ok) { $('pvTexte').value = ''; await charger(); rCtrl(); } else $('pvErr').textContent = r.message; } catch (x) { $('pvErr').textContent = x.message; } });
+
+/* ---------- Clé et répétition ---------- */
+function rCle() {
+  $('cleEtat').innerHTML = E.cle.empreinte ? `Cadenas enregistré sur le serveur le ${esc(O.dateFr(E.cle.date))}. Empreinte : <b>${esc(E.cle.empreinte)}</b>.` : '<b>Aucune clé enregistrée : le vote ne peut pas commencer.</b>';
+  const avant = E.statut === 'avant' || E.statut === 'repetition';
+  $('gen').disabled = !avant || E.urne.n > 0;
+  $('repEtat').textContent = 'Statut : ' + statutTxt() + '.';
+  ['repOn', 'repOff', 'raz'].forEach(id => $(id).disabled = !avant);
+}
+$('gen').addEventListener('click', async ev => { ev.target.disabled = true; $('cleErr').textContent = '';
+  const paire = await crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['encrypt', 'decrypt']);
+  const spki = O.b64(await crypto.subtle.exportKey('spki', paire.publicKey)), emp = await O.empreinteCle(spki);
+  cleGeneree = { spki: spki, emp: emp, texte: 'SNPDEA-VOTE-CLE.' + emp + '.' + O.b64(await crypto.subtle.exportKey('pkcs8', paire.privateKey)) };
+  $('cleTexte').textContent = cleGeneree.texte; $('genZone').hidden = false; $('cleOk').checked = false; $('cleEnvoyer').disabled = true; });
+$('cleOk').addEventListener('change', ev => $('cleEnvoyer').disabled = !ev.target.checked);
+$('cleCopier').addEventListener('click', async ev => { try { await navigator.clipboard.writeText(cleGeneree.texte); ev.target.textContent = 'Copiée'; } catch (x) { ev.target.textContent = 'Copie refusée'; } });
+$('cleTelecharger').addEventListener('click', () => { const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([cleGeneree.texte + '\n'], { type: 'text/plain' })); a.download = 'cle-depouillement-' + cleGeneree.emp + '.txt'; a.click(); });
+$('cleImprimer').addEventListener('click', () => { const w = window.open('', '_blank'); if (!w) return;
+  w.document.write('<pre style="white-space:pre-wrap;word-break:break-all;font:12px monospace">Clé de dépouillement – ' + esc(V.NOM) + '\nEmpreinte du cadenas : ' + esc(cleGeneree.emp) + '\n\n' + esc(cleGeneree.texte) + '</pre>'); w.print(); });
+$('cleEnvoyer').addEventListener('click', async ev => { ev.target.disabled = true;
+  try { const r = await com('comCle', { clePublique: cleGeneree.spki });
+    if (!r.ok) { $('cleErr').textContent = r.message; ev.target.disabled = false; return; }
+    if (r.empreinte !== cleGeneree.emp) { $('cleErr').textContent = 'Empreinte différente côté serveur : ne pas utiliser, recommencer.'; return; }
+    $('cleTexte').textContent = '(clé masquée)'; $('genZone').hidden = true; cleGeneree = null; await charger(); rCle();
+  } catch (x) { $('cleErr').textContent = x.message; ev.target.disabled = false; } });
+async function actionRep(action, data) { $('repErr').textContent = ''; try { const r = await com(action, data); if (!r.ok) $('repErr').textContent = r.message; await charger(); rCle(); } catch (x) { $('repErr').textContent = x.message; } }
+$('repOn').addEventListener('click', () => actionRep('comRepetition', { actif: true }));
+$('repOff').addEventListener('click', () => actionRep('comRepetition', { actif: false }));
+$('raz').addEventListener('click', () => $('razConfirm').hidden = false);
+$('razNon').addEventListener('click', () => $('razConfirm').hidden = true);
+$('razOui').addEventListener('click', () => { $('razConfirm').hidden = true; actionRep('comRaz'); });
+
+/* ---------- Dépouillement ---------- */
+let URNE = null;
+function rDep() {
+  const possible = E.statut === 'clos' || E.statut === 'repetition';
+  if (!possible) { $('depEtape').innerHTML = `<h2 class="h">Dépouillement</h2><p>Possible après la clôture, le ${esc(O.dateFr(E.cloture, true))}.</p>`; return; }
+  $('depEtape').innerHTML = `<h2 class="h">Ouvrir l'urne</h2>
+    <p>Devant les assesseurs : 1. récupérer l'urne, 2. ouvrir l'enveloppe et charger la clé, 3. ouvrir. Les vérifications passent avant les résultats ; la clé n'est enregistrée nulle part.</p>
+    <div class="row"><button class="btn sec" id="dRecup">1. Récupérer l'urne</button><span class="muted" id="dUrne">${URNE ? URNE.bulletins.length + ' bulletin(s) récupéré(s)' : ''}</span></div>
+    <div class="field"><label for="dCle">2. Clé de dépouillement (coller le texte ou choisir le fichier)</label><textarea id="dCle" spellcheck="false"></textarea><input type="file" id="dFichier" accept=".txt,text/plain"></div>
+    <div class="err" id="dErr"></div>
+    <div class="row"><button class="btn" id="dOuvrir">3. Ouvrir l'urne et compter</button></div>`;
+  $('dRecup').addEventListener('click', async () => { try { const r = await com('comUrne'); if (!r.ok) { $('dErr').textContent = r.message; return; } URNE = r; $('dUrne').textContent = r.bulletins.length + ' bulletin(s) récupéré(s)'; } catch (x) { $('dErr').textContent = x.message; } });
+  $('dFichier').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) $('dCle').value = (await f.text()).trim(); });
+  $('dOuvrir').addEventListener('click', ouvrir);
+}
+async function ouvrir() {
+  $('dErr').textContent = '';
+  if (!URNE) { $('dErr').textContent = 'Récupérez d\'abord l\'urne.'; return; }
+  const p = $('dCle').value.trim().split('.');
+  if (p.length !== 3 || p[0] !== 'SNPDEA-VOTE-CLE') { $('dErr').textContent = 'Clé illisible : vérifiez le copier-coller.'; return; }
+  if (p[1] !== URNE.empreinteCle) { $('dErr').textContent = 'Cette clé ne correspond pas au cadenas de ce scrutin (' + URNE.empreinteCle + ').'; return; }
+  let privee; try { privee = await crypto.subtle.importKey('pkcs8', O.unb64(p[2]), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']); } catch (x) { $('dErr').textContent = 'Clé illisible.'; return; }
+  const tally = {}, invalides = [], presents = new Set();
+  for (const b of URNE.bulletins) {
+    presents.add(await O.empreinteBulletin(b));
+    let d; try { d = await O.dechiffrerBulletin(privee, b); } catch (x) { invalides.push('bulletin impossible à ouvrir'); continue; }
+    const ids = Object.keys(d.c || {}), m = ids.filter(i => /^m-/.test(i)), r = ids.filter(i => /^r-/.test(i));
+    const forme = V.NATIONAUX.every(n => ids.indexOf(n.id) !== -1) && m.length <= 1 && r.length <= 1 && ids.length === V.NATIONAUX.length + m.length + r.length;
+    const valeurs = ids.every(i => { const s = V.scrutin(i); return s && (d.c[i] === 'BLANC' || s.cands.indexOf(d.c[i]) !== -1); });
+    if (!forme || !valeurs) { invalides.push('bulletin non conforme'); continue; }
+    ids.forEach(i => { tally[i] = tally[i] || {}; tally[i][d.c[i]] = (tally[i][d.c[i]] || 0) + 1; });
+  }
+  const verifs = [
+    ['Bulletins dans l\'urne = émargements (' + URNE.bulletins.length + ' / ' + URNE.votants + ')', URNE.bulletins.length === URNE.votants],
+    ['Tous les bulletins des relevés sont toujours dans l\'urne (' + URNE.releves.filter(r => r.empreintes.length).length + ' relevé(s) complet(s))', URNE.releves.every(r => r.empreintes.every(e => presents.has(e)))],
+    ['Tous les bulletins s\'ouvrent et sont conformes' + (invalides.length ? ' (' + invalides.length + ' en défaut)' : ''), !invalides.length]
+  ];
+  const maintenant = new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' });
+  $('pv').innerHTML = `<div class="card"><h2 class="h">Procès-verbal de dépouillement</h2>
+    <p>${esc(V.NOM)} · ${E.statut === 'repetition' ? 'vote de répétition' : 'scrutin du ' + esc(O.dateFr(E.ouverture, true)) + ' au ' + esc(O.dateFr(E.cloture, true))} · dépouillé le ${esc(maintenant)}</p>
+    <ul class="recap">${verifs.map(v => `<li><span>${esc(v[0])}</span><b style="color:var(${v[1] ? '--ok' : '--bad'})">${v[1] ? 'oui' : 'non'}</b></li>`).join('')}
+      <li><span>Inscrits / votants</span><b>${E.electeurs.length} / ${URNE.votants}</b></li>
+      <li><span>Corrections du corps électoral pendant le scrutin</span><b>${E.corrections.length}</b></li></ul>
+    ${E.pv.length ? '<h3 style="font-size:16px;margin-top:12px">Mentions</h3><ul class="recap">' + E.pv.map(x => `<li><span>${esc(O.dateFr(x.date))}</span><b>${esc(x.texte)}</b></li>`).join('') + '</ul>' : ''}
+    <div class="row noprint"><button class="btn sec" onclick="window.print()">Imprimer le procès-verbal</button></div></div>` +
+    V.SCRUTINS.map(s => {
+      const t = tally[s.id] || {}, blancs = t.BLANC || 0, votants = Object.values(t).reduce((a, b) => a + b, 0), exp = votants - blancs;
+      const inscrits = E.electeurs.filter(e => V.concerne(s, e)).length, max = Math.max(0, ...s.cands.map(c => t[c] || 0));
+      return `<div class="card"><h3 style="font-size:18px">${esc(s.titre)}</h3><p class="muted">${inscrits} inscrit·es · ${votants} votant·es · ${blancs} blanc(s) · ${exp} exprimé(s)</p><div class="bars">
+        ${s.cands.map(c => { const n = t[c] || 0, pc = exp ? Math.round(100 * n / exp) : 0;
+          return `<div class="bar"><span class="${n && n === max ? 'win' : ''}">${esc(c)}</span><span class="t"><i style="width:${pc}%"></i></span><span class="v">${n} · ${pc} %</span></div>`; }).join('')}</div></div>`; }).join('') +
+    '<div class="card"><p>Signatures des assesseurs :</p><p style="min-height:80px"></p></div>';
+  $('dCle').value = '';
+}
+
+/* ---------- Démarrage ---------- */
+if (JETON) charger().then(() => montrer('suivi')).catch(montrerLogin); else montrerLogin();
+}
+</script>
+</body>
+</html>
