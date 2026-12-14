@@ -132,7 +132,7 @@ td.r{text-align:right;white-space:nowrap}
   <div class="cols">
     <div class="card"><h2 class="h">Contrôles du scrutin</h2><ul class="recap" id="controles"></ul>
       <div class="row"><button class="btn sec" id="releve">Prendre un relevé maintenant</button></div>
-      <p class="muted">Un relevé complet part automatiquement chaque soir à 20 h et à la clôture, par mail aux assesseurs, avec une sauvegarde de l'urne. Un relevé manuel ne note que le nombre de bulletins et l'empreinte globale.</p>
+      <p class="muted">Sauvegarde complète de l'urne dès que 5 nouveaux bulletins sont arrivés (vérifié toutes les heures) et à la clôture. Relevé par mail aux assesseurs chaque soir à 20 h et à la clôture : nombre de bulletins et empreinte globale, comme un relevé manuel.</p>
       <div class="scroll"><table id="releves"></table></div></div>
     <div class="card"><h2 class="h">Procès-verbal</h2>
       <div class="field"><label for="pvTexte">Ajouter une mention</label><input id="pvTexte" placeholder="ex. incident de connexion signalé par…"></div>
@@ -283,6 +283,11 @@ function rCorr() {
 }
 
 /* ---------- Contrôles et journal ---------- */
+function doublons() {
+  const vus = {}, d = [];
+  E.electeurs.forEach(e => { const k = (e.nom + ' ' + e.prenom).trim().toLowerCase(); if (vus[k] && d.indexOf(e.nom + ' ' + e.prenom) === -1) d.push(e.nom + ' ' + e.prenom); vus[k] = true; });
+  return d;
+}
 function rCtrl() {
   const ok = E.urne.n === E.votants;
   $('controles').innerHTML = `<li><span>Statut du vote</span><b>${esc(statutTxt())}</b></li>
@@ -291,8 +296,9 @@ function rCtrl() {
     <li><span>Dernière sauvegarde de l'urne</span><b>${esc((E.releves.filter(r => r.complet).pop() || {}).date ? O.dateFr(E.releves.filter(r => r.complet).pop().date) : 'aucune')}</b></li>
     <li><span>Empreinte du cadenas</span><b>${esc(E.cle.empreinte || 'aucune clé')}</b></li>
     <li><span>Corrections du corps électoral</span><b>${E.corrections.length}</b></li>
+    <li><span>Personnes inscrites deux fois (même nom et prénom)</span><b style="color:var(${doublons().length ? '--bad' : '--ok'})">${doublons().length ? esc(doublons().join(', ')) : 'aucune'}</b></li>
     <li><span>Version du gardien</span><b>${esc(E.version)}</b></li>`;
-  $('releves').innerHTML = E.releves.length ? '<tr><th>Relevé</th><th>Bulletins</th><th>Empreinte</th><th>Origine</th></tr>' + E.releves.map(r => `<tr><td>${esc(O.dateFr(r.date))}</td><td class="r">${esc(r.n)}</td><td>${esc(r.empreinte)}</td><td>${esc(r.origine)}${r.complet ? ' · sauvegarde' : ''}</td></tr>`).join('') : '';
+  $('releves').innerHTML = E.releves.length ? '<tr><th>Relevé</th><th>Bulletins</th><th>Empreinte</th><th>Origine</th></tr>' + E.releves.map(r => `<tr><td>${esc(O.dateFr(r.date))}</td><td class="r">${esc(r.n)}</td><td>${esc(r.empreinte)}</td><td>${esc(r.origine)}</td></tr>`).join('') : '';
   $('pvTab').innerHTML = E.pv.length ? E.pv.map(p => `<tr><td>${esc(O.dateFr(p.date))}</td><td>${esc(p.texte)}</td></tr>`).join('') : '<tr><td class="muted">Aucune mention.</td></tr>';
   $('journal').innerHTML = '<tr><th>Date</th><th>Type</th><th>Événement</th></tr>' + (E.journal.map(j => `<tr><td class="r">${esc(O.dateFr(j.date))}</td><td>${esc(j.type)}</td><td>${esc(j.texte)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Rien pour l\'instant.</td></tr>');
 }
@@ -339,17 +345,36 @@ function rDep() {
   if (!possible) { $('depEtape').innerHTML = `<h2 class="h">Dépouillement</h2><p>Possible après la clôture, le ${esc(O.dateFr(E.cloture, true))}.</p>`; return; }
   $('depEtape').innerHTML = `<h2 class="h">Ouvrir l'urne</h2>
     <p>Devant les assesseurs : 1. récupérer l'urne, 2. ouvrir l'enveloppe et charger la clé, 3. ouvrir. Les vérifications passent avant les résultats ; la clé n'est enregistrée nulle part.</p>
-    <div class="row"><button class="btn sec" id="dRecup">1. Récupérer l'urne</button><span class="muted" id="dUrne">${URNE ? URNE.bulletins.length + ' bulletin(s) récupéré(s)' : ''}</span></div>
+    <div class="row"><button class="btn sec" id="dRecup">1. Récupérer l'urne</button><button class="btn sec" id="dTelecharger" ${URNE && URNE.source === 'serveur' ? '' : 'hidden'}>Télécharger l'urne chiffrée (archive)</button><span class="muted" id="dUrne">${URNE ? URNE.bulletins.length + ' bulletin(s) chargé(s)' : ''}</span></div>
+    <p class="muted" style="margin:6px 0 0">Si le serveur était indisponible : <label for="dUrneFichier" style="text-decoration:underline;cursor:pointer">charger une urne archivée</label><input type="file" id="dUrneFichier" accept=".json,application/json" hidden></p>
     <div class="field"><label for="dCle">2. Clé de dépouillement (coller le texte ou choisir le fichier)</label><textarea id="dCle" spellcheck="false"></textarea><input type="file" id="dFichier" accept=".txt,text/plain"></div>
     <div class="err" id="dErr"></div>
     <div class="row"><button class="btn" id="dOuvrir">3. Ouvrir l'urne et compter</button></div>`;
-  $('dRecup').addEventListener('click', async () => { try { const r = await com('comUrne'); if (!r.ok) { $('dErr').textContent = r.message; return; } URNE = r; $('dUrne').textContent = r.bulletins.length + ' bulletin(s) récupéré(s)'; } catch (x) { $('dErr').textContent = x.message; } });
+  $('dRecup').addEventListener('click', async () => { $('dErr').textContent = '';
+    try { const r = await com('comUrne'); if (!r.ok) { $('dErr').textContent = r.message; return; }
+      URNE = Object.assign(r, { source: 'serveur', recupereLe: new Date().toISOString() });
+      $('dUrne').textContent = r.bulletins.length + ' bulletin(s) récupéré(s)'; $('dTelecharger').hidden = false;
+    } catch (x) { $('dErr').textContent = x.message; } });
+  $('dTelecharger').addEventListener('click', () => {
+    const archive = { format: 'snpdea-urne-1', nom: V.NOM, statut: URNE.statut, recupereLe: URNE.recupereLe, empreinteCle: URNE.empreinteCle,
+      votants: URNE.votants, bulletins: URNE.bulletins, releves: URNE.releves };
+    const d = new Date(URNE.recupereLe), z = n => String(n).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(archive, null, 1)], { type: 'application/json' }));
+    a.download = 'urne-chiffree-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.json';
+    a.click(); });
+  $('dUrneFichier').addEventListener('change', async ev => { const f = ev.target.files[0]; if (!f) return; $('dErr').textContent = '';
+    try { const u = JSON.parse(await f.text());
+      if (u.format !== 'snpdea-urne-1' || !Array.isArray(u.bulletins)) throw new Error('format');
+      URNE = { source: 'fichier', statut: u.statut, bulletins: u.bulletins, votants: u.votants, empreinteCle: u.empreinteCle, releves: u.releves || [] };
+      $('dUrne').textContent = u.bulletins.length + ' bulletin(s) chargé(s) depuis l\'archive du ' + O.dateFr(u.recupereLe); $('dTelecharger').hidden = true;
+    } catch (x) { $('dErr').textContent = 'Fichier d\'urne illisible.'; } });
   $('dFichier').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) $('dCle').value = (await f.text()).trim(); });
   $('dOuvrir').addEventListener('click', ouvrir);
 }
 async function ouvrir() {
   $('dErr').textContent = '';
-  if (!URNE) { $('dErr').textContent = 'Récupérez d\'abord l\'urne.'; return; }
+  if (!URNE) { $('dErr').textContent = 'Récupérez d\'abord l\'urne (ou chargez une archive).'; return; }
   const p = $('dCle').value.trim().split('.');
   if (p.length !== 3 || p[0] !== 'SNPDEA-VOTE-CLE') { $('dErr').textContent = 'Clé illisible : vérifiez le copier-coller.'; return; }
   if (p[1] !== URNE.empreinteCle) { $('dErr').textContent = 'Cette clé ne correspond pas au cadenas de ce scrutin (' + URNE.empreinteCle + ').'; return; }
@@ -373,6 +398,7 @@ async function ouvrir() {
   $('pv').innerHTML = `<div class="card"><h2 class="h">Procès-verbal de dépouillement</h2>
     <p>${esc(V.NOM)} · ${E.statut === 'repetition' ? 'vote de répétition' : 'scrutin du ' + esc(O.dateFr(E.ouverture, true)) + ' au ' + esc(O.dateFr(E.cloture, true))} · dépouillé le ${esc(maintenant)}</p>
     <ul class="recap">${verifs.map(v => `<li><span>${esc(v[0])}</span><b style="color:var(${v[1] ? '--ok' : '--bad'})">${v[1] ? 'oui' : 'non'}</b></li>`).join('')}
+      <li><span>Urne dépouillée</span><b>${URNE.source === 'fichier' ? 'depuis une archive' : 'récupérée sur le serveur'}</b></li>
       <li><span>Inscrits / votants</span><b>${E.electeurs.length} / ${URNE.votants}</b></li>
       <li><span>Corrections du corps électoral pendant le scrutin</span><b>${E.corrections.length}</b></li></ul>
     ${E.pv.length ? '<h3 style="font-size:16px;margin-top:12px">Mentions</h3><ul class="recap">' + E.pv.map(x => `<li><span>${esc(O.dateFr(x.date))}</span><b>${esc(x.texte)}</b></li>`).join('') + '</ul>' : ''}
