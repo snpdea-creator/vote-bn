@@ -54,6 +54,7 @@ label.opt.blanc{color:var(--muted)}
 .recap{list-style:none;padding:0;margin:10px 0}
 .recap li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .recap b{font-weight:600}
+.rappel{border-left:5px solid var(--warn);background:light-dark(#fff8e1,#2b2712);padding:10px 12px;border-radius:6px;margin:12px 0;font-weight:600}
 .receipt{font-family:ui-monospace,Consolas,monospace;background:var(--pet2);padding:8px 10px;border-radius:6px;word-break:break-all;font-size:18px;letter-spacing:1px}
 .t{display:block;height:12px;background:var(--pet2);border-radius:6px;overflow:hidden;margin-top:8px}
 .t i{display:block;height:100%;background:var(--pet);border-radius:6px;transition:width .4s}
@@ -168,6 +169,7 @@ function rendre() {
     const s = etape.s, sc = s.scrutins.map(V.scrutin).filter(Boolean);
     p.innerHTML = `<div class="step">Étape 4 sur 4 · Confirmation</div><h2>Vérifiez votre vote</h2>
       <ul class="recap">${sc.map(x => `<li><span>${esc(x.titre)}</span><b>${choix[x.id] === 'BLANC' ? 'Vote blanc' : esc(choix[x.id])}</b></li>`).join('')}</ul>
+      ${V.TEST ? '<p class="rappel">📸 Vote test : faites maintenant une capture d\'écran de ce récapitulatif, avant de confirmer.</p>' : ''}
       <p class="muted">Une fois confirmé, votre vote est définitif.</p>
       <div class="row"><button class="btn" id="ok">Je confirme mon vote</button><button class="btn sec" id="modif">Modifier</button></div><div class="err" id="err"></div>`;
     $('modif').addEventListener('click', () => { etape = { nom: 'bulletin', s: s, mail: etape.mail }; rendre(); });
@@ -185,7 +187,8 @@ function rendre() {
   else if (etape.nom === 'fin') {
     p.innerHTML = `<div class="step">Vote enregistré</div><h2>A voté</h2>
       <p>Merci. Votre bulletin chiffré est dans l'urne et votre nom est inscrit sur la liste d'émargement.</p>
-      <p>Empreinte de votre bulletin, à noter si vous voulez vérifier sa présence dans l'urne :</p><div class="receipt">${esc(etape.emp)}</div>`;
+      <p>Empreinte de votre bulletin, à noter si vous voulez vérifier sa présence dans l'urne :</p><div class="receipt">${esc(etape.emp)}</div>
+      ${V.TEST ? '<p class="rappel">📸 Vote test : faites une deuxième capture d\'écran, de cet écran avec l\'empreinte, puis envoyez les deux captures sur WhatsApp.</p>' : ''}`;
   }
   else if (etape.nom === 'deja') {
     p.innerHTML = `<div class="step">Déjà voté</div><h2>Vous avez déjà voté</h2><p>Votre vote a été enregistré le ${esc(O.dateFr(etape.date, true))}. Un seul vote par adhérent·e est possible.</p>`;
@@ -203,4 +206,3 @@ chargerEtat().then(rendre);
 </script>
 </body>
 </html>
-
