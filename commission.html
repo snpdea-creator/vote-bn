@@ -219,7 +219,7 @@ function appliquerRole() {
   $('sousTitre').textContent = V.NOM + (lecture ? ' · accès assesseur, en lecture seule' : ' · accès commission');
   if (lecture && ['corr', 'cle', 'depouil'].indexOf(vue) !== -1) vue = 'suivi';
 }
-async function charger() { E = await com('comEtat'); appliquerRole(); $('maj').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); majListes(); }
+async function charger() { const r = await com('comEtat'); if (!r.ok) throw new Error(r.message || 'Erreur du service.'); E = r; appliquerRole(); $('maj').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); majListes(); }
 function rendre() { if (!E) return; ({ suivi: rSuivi, corr: rCorr, ctrl: rCtrl, cle: rCle, depouil: rDep })[vue](); }
 $('rafraichir').addEventListener('click', async () => { try { await charger(); rendre(); } catch (x) {} });
 setInterval(async () => { if (JETON && vue === 'suivi' && !document.hidden) { try { await charger(); rendre(); } catch (x) {} } }, 60000);
