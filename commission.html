@@ -410,8 +410,95 @@ async function ouvrir() {
       return `<div class="card"><h3 style="font-size:18px">${esc(s.titre)}</h3><p class="muted">${inscrits} inscrit·es · ${votants} votant·es · ${blancs} blanc(s) · ${exp} exprimé(s)</p><div class="bars">
         ${s.cands.map(c => { const n = t[c] || 0, pc = exp ? Math.round(100 * n / exp) : 0;
           return `<div class="bar"><span class="${n && n === max ? 'win' : ''}">${esc(c)}</span><span class="t"><i style="width:${pc}%"></i></span><span class="v">${n} · ${pc} %</span></div>`; }).join('')}</div></div>`; }).join('') +
-    '<div class="card"><p>Signatures des assesseurs :</p><p style="min-height:80px"></p></div>';
+    '<div class="card"><p>Signatures des assesseurs :</p><p style="min-height:80px"></p></div>' +
+    `<div class="card noprint"><h2 class="h">Proclamation des résultats</h2>
+      <p class="muted">Prépare un document officiel des résultats, avec les élu·es et un cadre de signature pour chaque assesseur. Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».</p>
+      <div class="field"><label for="prLieu">Lieu</label><input id="prLieu" placeholder="Paris"></div>
+      <div class="field"><label for="prSign">Signataires, un par ligne : Prénom NOM, qualité</label><textarea id="prSign" rows="4" placeholder="Prénom NOM, président·e de la commission électorale&#10;Prénom NOM, assesseur·e&#10;Prénom NOM, assesseur·e"></textarea></div>
+      <div class="row"><button class="btn" id="prBtn">Préparer la proclamation (PDF)</button></div>
+      <div class="err" id="prErr"></div></div>`;
+  const emps = [...presents].sort();
+  RESULTAT = { tally: tally, verifs: verifs, maintenant: maintenant, quand: new Date().toISOString(), invalides: invalides.length, ouverts: URNE.bulletins.length - invalides.length,
+    empreinteUrne: (await O.sha(emps.join(','))).slice(0, 16) };
+  $('prBtn').addEventListener('click', proclamation);
   $('dCle').value = '';
+}
+
+/* ---------- Proclamation des résultats (document à imprimer en PDF) ---------- */
+let RESULTAT = null;
+function issue(s, t) {
+  if (!s.cands.length) return { txt: 'Aucune candidature', elu: null };
+  const max = Math.max(...s.cands.map(c => t[c] || 0));
+  if (!max) return { txt: 'Aucun suffrage exprimé', elu: null };
+  const tete = s.cands.filter(c => (t[c] || 0) === max);
+  return tete.length > 1 ? { txt: 'Égalité : ' + tete.join(' et '), elu: null } : { txt: tete[0], elu: tete[0] };
+}
+function proclamation() {
+  const R = RESULTAT; if (!R) return;
+  const t0 = id => R.tally[id] || {}, pct = (n, d) => d ? (Math.round(1000 * n / d) / 10).toString().replace('.', ',') + ' %' : '—';
+  const groupes = [['Secrétariat général', s => /^sga?-/.test(s.id)], ['Trésorerie', s => /^tres/.test(s.id)],
+    ['Référents métier', s => /^m-/.test(s.id)], ['Référents régionaux', s => /^r-/.test(s.id)]];
+  const chiffres = s => { const t = t0(s.id), blancs = t.BLANC || 0, votants = Object.values(t).reduce((a, b) => a + b, 0);
+    return { t: t, blancs: blancs, votants: votants, exp: votants - blancs, inscrits: E.electeurs.filter(e => V.concerne(s, e)).length }; };
+  const repet = E.statut === 'repetition' || V.TEST;
+  const signataires = $('prSign').value.split('\n').map(l => l.trim()).filter(Boolean);
+  const lignesSign = (signataires.length ? signataires : ['', '', '', '']).map(l => { const i = l.indexOf(','), nom = i === -1 ? l : l.slice(0, i), q = i === -1 ? '' : l.slice(i + 1);
+    return `<tr><td><b>${esc(nom.trim())}</b><br><span class="q">${esc(q.trim())}</span></td><td class="sig"></td></tr>`; }).join('');
+  const voix = (c, n) => (c.t[n] || 0) + ' voix (' + pct(c.t[n] || 0, c.exp) + ')';
+  const resume = groupes.map(([titre, f]) => `<tr class="grp"><td colspan="3">${esc(titre)}</td></tr>` + V.SCRUTINS.filter(f).map(s => { const c = chiffres(s), r = issue(s, c.t);
+    const egal = !r.elu && /^Égalité/.test(r.txt);
+    return `<tr><td>${esc(s.titre.replace(/^Référent (métier|régional) · /, ''))}</td><td class="${r.elu ? 'elu' : 'na'}">${esc(r.txt)}</td><td class="n">${r.elu ? voix(c, r.elu) : egal ? voix(c, s.cands.find(n => (c.t[n] || 0) === Math.max(...s.cands.map(x => c.t[x] || 0)))) + ' chacun·e' : ''}</td></tr>`; }).join('')).join('');
+  const detail = groupes.map(([titre, f]) => `<h3>${esc(titre)}</h3>` + V.SCRUTINS.filter(f).map(s => { const c = chiffres(s), r = issue(s, c.t);
+    return `<table class="det"><caption>${esc(s.titre)}</caption>
+      <colgroup><col style="width:66%"><col style="width:14%"><col style="width:20%"></colgroup>
+      <tr class="meta"><td colspan="3">Inscrit·es ${c.inscrits} · votant·es ${c.votants} (${pct(c.votants, c.inscrits)}) · blancs ${c.blancs} · exprimés ${c.exp}</td></tr>
+      <tr class="th"><td>Candidat·e</td><td class="n">Voix</td><td class="n">% des exprimés</td></tr>
+      ${s.cands.length ? s.cands.map(n => `<tr${n === r.elu ? ' class="elu"' : ''}><td>${esc(n)}${n === r.elu ? ' <b>(élu·e)</b>' : ''}</td><td class="n">${c.t[n] || 0}</td><td class="n">${pct(c.t[n] || 0, c.exp)}</td></tr>`).join('') : '<tr><td colspan="3">Aucune candidature</td></tr>'}</table>`; }).join('')).join('');
+  const ctrl = R.verifs.map(v => `<li>${esc(v[0])} : <b>${v[1] ? 'oui' : 'NON'}</b></li>`).join('');
+  const jour = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' });
+  const quand = iso => { const d = new Date(iso), o = { timeZone: 'Europe/Paris' };
+    return d.toLocaleDateString('fr-FR', Object.assign({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, o)) + ' à ' +
+      d.toLocaleTimeString('fr-FR', Object.assign({ hour: '2-digit', minute: '2-digit' }, o)).replace(':', ' h '); };
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Proclamation des résultats – ${esc(V.NOM)}</title><style>
+    @page{size:A4;margin:16mm 15mm}
+    body{font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#111;margin:0}
+    .ent{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0a6890;padding-bottom:8px;margin-bottom:14px}
+    .ent .org{font-weight:700;color:#0a6890;font-size:12pt;letter-spacing:.5px}
+    h1{font-size:20pt;margin:0 0 2px}h2{font-size:13pt;margin:18px 0 6px;color:#0a6890}h3{font-size:11.5pt;margin:14px 0 4px;break-after:avoid}h2{break-after:avoid}
+    .sous{font-size:12pt;margin:0 0 4px}.muted{color:#444}
+    .alerte{border:2px solid #b42318;color:#b42318;font-weight:700;text-align:center;padding:6px;margin:8px 0;text-transform:uppercase}
+    .chiffres{display:flex;gap:10px;margin:8px 0}.chiffres div{flex:1;border:1px solid #ccd;border-radius:6px;padding:6px 8px}.chiffres b{display:block;font-size:15pt}
+    table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
+    .res td.elu{font-weight:700}.res td.na{color:#666;font-style:italic}.res tr.grp td{background:#eef3f5;font-weight:700;color:#0a6890;border-bottom:1px solid #0a6890;padding-top:6px}
+    td.n{text-align:right;white-space:nowrap}
+    .det{margin:0 0 8px;break-inside:avoid;table-layout:fixed}.det tr.th td{font-size:8.5pt;color:#666;font-weight:700}.det caption{text-align:left;font-weight:700;padding:4px 0}.det tr.meta td{font-size:9pt;color:#555;border-bottom:1px solid #999}.det tr.elu td{background:#eef6f9}
+    ul{margin:4px 0 0 18px;padding:0}
+    .signs{break-inside:avoid;margin-top:16px}.signs td{height:22mm;border:1px solid #999}.signs td.sig{width:55%}.signs .q{font-size:9pt;color:#444}
+    .pied{margin-top:14px;font-size:8.5pt;color:#666;border-top:1px solid #ccc;padding-top:6px}
+    .saut{break-before:page}
+  </style></head><body>
+    <div class="ent"><div class="org">SNPDEA-UNSA</div><div class="muted">Commission électorale</div></div>
+    ${repet ? '<div class="alerte">' + (E.statut === 'repetition' ? 'Vote de répétition' : 'Vote d\'essai') + ' : document sans valeur</div>' : ''}
+    <h1>Proclamation des résultats</h1>
+    <p class="sous">${esc(V.NOM)}</p>
+    <p class="muted">Scrutin électronique ouvert du ${esc(quand(E.ouverture))} au ${esc(quand(E.cloture))}. Dépouillement effectué le ${esc(quand(R.quand))}, en présence des membres de la commission soussignés.</p>
+    <div class="chiffres"><div>Inscrit·es<b>${E.electeurs.length}</b></div><div>Votant·es<b>${URNE.votants}</b></div><div>Participation<b>${pct(URNE.votants, E.electeurs.length)}</b></div><div>Bulletins valides<b>${R.ouverts}</b></div></div>
+    <h2>Sont proclamé·es élu·es</h2>
+    <p class="muted">Pour chaque poste, est élu·e le candidat ou la candidate ayant obtenu le plus grand nombre de suffrages exprimés.</p>
+    <table class="res">${resume}</table>
+    <h2>Contrôles du scrutin</h2>
+    <ul>${ctrl}<li>Empreinte de l'urne dépouillée : <b>${esc(R.empreinteUrne)}</b> · empreinte du cadenas : <b>${esc(URNE.empreinteCle || '')}</b></li></ul>
+    ${E.pv.length ? '<h2>Observations portées au procès-verbal</h2><ul>' + E.pv.map(x => `<li>${esc(O.dateFr(x.date))} : ${esc(x.texte)}</li>`).join('') + '</ul>' : ''}
+    <div class="signs"><h2>Signatures</h2><p>Fait à ${esc($('prLieu').value.trim() || '………………………')}, le ${esc(jour)}.</p>
+      <table><tr><th>Nom et qualité</th><th>Signature</th></tr>${lignesSign}</table></div>
+    <div class="saut"></div>
+    <h2>Détail des résultats par scrutin</h2>${detail}
+    <p class="pied">Document établi par l'espace commission du vote en ligne (${esc(E.version || '')}). Les pourcentages des candidats sont calculés sur les suffrages exprimés, hors votes blancs.</p>
+    <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+  </body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { $('prErr').textContent = 'La fenêtre a été bloquée par le navigateur : autorisez les fenêtres pour ce site, puis recommencez.'; return; }
+  w.document.open(); w.document.write(html); w.document.close();
 }
 
 /* ---------- Démarrage ---------- */
