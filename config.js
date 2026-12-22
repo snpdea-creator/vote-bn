@@ -2,9 +2,9 @@
    Ne plus le modifier une fois le vote ouvert. */
 window.VOTE = {
   GARDIEN_URL: 'https://script.google.com/macros/s/AKfycbxkzuyfolbAcWkL1ujOqicFoIUA-LxMpVrvXGDOsIalXlbTwnIVYVXWjjkKerV0yp58/exec',
-  NOM: 'Vote test du Bureau national',
+  NOM: 'Élection du Bureau National du SNPDEA',
   CONTACT: 'unsa-snpdea.syndicats@agriculture.gouv.fr',
-  TEST: true,   // affiche la mention « candidats fictifs »
+  TEST: false,  // true seulement pour un vote d'essai (bandeau « candidats fictifs » et rappels de captures)
 
   METIERS: ["Directeur d'EPLEFPA", 'Directeur FIS', 'Directeur CFA/CFPPA', 'Dir EA/AT', 'Hors EPL'],
   REGIONS: ['Auvergne-Rhône-Alpes', 'Bourgogne-Franche-Comté', 'Bretagne', 'Centre-Val de Loire', 'Grand Est',
@@ -13,33 +13,33 @@ window.VOTE = {
   POSTES_SANS_METIER: ['Autre (sans référent métier)', 'Retraité'],
 
   NATIONAUX: [
-    { id: 'sg-f',   titre: 'Secrétaire générale',          sous: 'Poste réservé à une candidate', cands: ['FONTAINE Claire', 'MARCHAND Hélène'] },
-    { id: 'sg-h',   titre: 'Secrétaire général',           sous: 'Poste réservé à un candidat',   cands: ['ROUSSEL Julien', 'DELAUNAY Marc'] },
-    { id: 'sga-f',  titre: 'Secrétaire générale adjointe', sous: 'Poste réservé à une candidate', cands: ['BERTIN Sophie', 'CHERIF Nadia'] },
-    { id: 'sga-h',  titre: 'Secrétaire général adjoint',   sous: 'Poste réservé à un candidat',   cands: ['LACOMBE Pierre', 'LE GOFF Yann'] },
-    { id: 'tres',   titre: 'Trésorier ou trésorière',      sous: '', cands: ['VIDAL Isabelle', 'BRUN Olivier'] },
-    { id: 'tres-a', titre: 'Trésorier adjoint ou trésorière adjointe', sous: '', cands: ['MOULIN Agnès', 'BENSALEM Karim'] }
+    { id: 'sg-f',   titre: 'Secrétaire générale',          sous: 'Poste réservé à une candidate', cands: [/* À COMPLÉTER */] },
+    { id: 'sg-h',   titre: 'Secrétaire général',           sous: 'Poste réservé à un candidat',   cands: [/* À COMPLÉTER */] },
+    { id: 'sga-f',  titre: 'Secrétaire générale adjointe', sous: 'Poste réservé à une candidate', cands: [/* À COMPLÉTER */] },
+    { id: 'sga-h',  titre: 'Secrétaire général adjoint',   sous: 'Poste réservé à un candidat',   cands: [/* À COMPLÉTER */] },
+    { id: 'tres',   titre: 'Trésorier ou trésorière',      sous: '', cands: [/* À COMPLÉTER */] },
+    { id: 'tres-a', titre: 'Trésorier adjoint ou trésorière adjointe', sous: '', cands: [/* À COMPLÉTER */] }
   ],
   CANDIDATS_METIER: {
-    "Directeur d'EPLEFPA": ['GIRARD Anne-Sophie', 'COLAS Bertrand'],
-    'Directeur FIS':       ['ROCHE Céline', 'FAURE Damien'],
-    'Directeur CFA/CFPPA': ['PERRIN Émilie', 'LEDUC Franck'],
-    'Dir EA/AT':           ['TESSIER Gaëlle', 'BARRAL Hugo'],
-    'Hors EPL':            ['CARON Inès', 'VALLET Jérôme']
+    "Directeur d'EPLEFPA": [/* À COMPLÉTER */],
+    'Directeur FIS':       [/* À COMPLÉTER */],
+    'Directeur CFA/CFPPA': [/* À COMPLÉTER */],
+    'Dir EA/AT':           [/* À COMPLÉTER */],
+    'Hors EPL':            [/* À COMPLÉTER */]
   },
   CANDIDATS_REGION: {
-    'Auvergne-Rhône-Alpes':    ['BONNET Laure', 'REY Mathieu'],
-    'Bourgogne-Franche-Comté': ['GUYOT Nathalie', 'PERRET Olivier'],
-    'Bretagne':                ['LE ROUX Pauline', 'KERGOAT Quentin'],
-    'Centre-Val de Loire':     ['MOREL Rachel', 'DUVAL Simon'],
-    'Grand Est':               ['KLEIN Tiphaine', 'MULLER Ugo'],
-    'Hauts-de-France':         ['DUPRÉ Valérie', 'DELATTRE William'],
-    'Île-de-France':           ['NOËL Xavier', 'HADDAD Yasmine'],
-    'Normandie':               ['LEMOINE Zoé', 'HAMEL Alain'],
-    'Nouvelle-Aquitaine':      ['LABORDE Béatrice', 'DARRIGRAND Cédric'],
-    'Occitanie':               ['ESTÈVE Delphine', 'SABATHÉ Étienne'],
-    'PACA-Corse':              ['ORSINI Florence', 'BLANC Grégoire'],
-    'Pays de la Loire':        ['GOURAUD Hortense', 'TESSON Lucas'],
-    'DROM-COM':                ['RIVIÈRE Josiane', 'PAYET Kévin']
+    'Auvergne-Rhône-Alpes':    [/* À COMPLÉTER */],
+    'Bourgogne-Franche-Comté': [/* À COMPLÉTER */],
+    'Bretagne':                [/* À COMPLÉTER */],
+    'Centre-Val de Loire':     [/* À COMPLÉTER */],
+    'Grand Est':               [/* À COMPLÉTER */],
+    'Hauts-de-France':         [/* À COMPLÉTER */],
+    'Île-de-France':           [/* À COMPLÉTER */],
+    'Normandie':               [/* À COMPLÉTER */],
+    'Nouvelle-Aquitaine':      [/* À COMPLÉTER */],
+    'Occitanie':               [/* À COMPLÉTER */],
+    'PACA-Corse':              [/* À COMPLÉTER */],
+    'Pays de la Loire':        [/* À COMPLÉTER */],
+    'DROM-COM':                [/* À COMPLÉTER */]
   }
 };

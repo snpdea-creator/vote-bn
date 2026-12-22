@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Espace commission – vote du Bureau national SNPDEA</title>
+<title>Espace commission – Élection du Bureau National du SNPDEA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ td.r{text-align:right;white-space:nowrap}
 <body>
 <header>
   <h1>Espace commission</h1>
-  <p id="sousTitre">Vote du Bureau national · accès réservé</p>
+  <p id="sousTitre">Élection du Bureau National du SNPDEA · accès réservé</p>
   <nav id="nav" hidden role="tablist">
     <button class="tab" data-v="suivi" aria-selected="true">Suivi</button>
     <button class="tab" data-v="corr" aria-selected="false">Corrections</button>
@@ -297,6 +297,7 @@ function rCtrl() {
     <li><span>Empreinte du cadenas</span><b>${esc(E.cle.empreinte || 'aucune clé')}</b></li>
     <li><span>Corrections du corps électoral</span><b>${E.corrections.length}</b></li>
     <li><span>Personnes inscrites deux fois (même nom et prénom)</span><b style="color:var(${doublons().length ? '--bad' : '--ok'})">${doublons().length ? esc(doublons().join(', ')) : 'aucune'}</b></li>
+    <li><span>Mails de code encore possibles aujourd'hui (quota Google)</span><b style="color:var(${E.mails != null && E.mails < 20 ? '--bad' : '--ok'})">${E.mails == null ? '—' : esc(E.mails)}</b></li>
     <li><span>Version du gardien</span><b>${esc(E.version)}</b></li>`;
   $('releves').innerHTML = E.releves.length ? '<tr><th>Relevé</th><th>Bulletins</th><th>Empreinte</th><th>Origine</th></tr>' + E.releves.map(r => `<tr><td>${esc(O.dateFr(r.date))}</td><td class="r">${esc(r.n)}</td><td>${esc(r.empreinte)}</td><td>${esc(r.origine)}</td></tr>`).join('') : '';
   $('pvTab').innerHTML = E.pv.length ? E.pv.map(p => `<tr><td>${esc(O.dateFr(p.date))}</td><td>${esc(p.texte)}</td></tr>`).join('') : '<tr><td class="muted">Aucune mention.</td></tr>';
